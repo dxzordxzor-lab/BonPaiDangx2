@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>บอลไปแดงx2 — ระบบจัดการหลังบ้าน (Admin &amp; Owner)</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Prompt:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<style>
+:root{
+  --bg:#060608;--card:#111115;--line:rgba(255,255,255,.09);--line2:rgba(239,68,68,.28);
+  --red:#ef4444;--crimson:#991b1b;--green:#34d399;--amber:#fbbf24;--text:#f8fafc;--dim:#94a3b8;--muted:#64748b
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Prompt',sans-serif}
+html{scroll-behavior:smooth;scroll-padding-top:92px}
+html,body{
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse 68% 44% at 14% 4%, rgba(220,38,38,.18), transparent 55%),
+    radial-gradient(ellipse 56% 40% at 88% 12%, rgba(153,27,27,.14), transparent 55%),
+    linear-gradient(155deg, #050507 0%, #0c0a0c 52%, #060608 100%);
+  background-attachment:fixed;
+  color:var(--text);
+  padding-bottom:40px;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(239,68,68,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(239,68,68,.03) 1px,transparent 1px);
+  background-size:36px 36px;
+}
+.shell{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:24px 24px 64px}
+
+#login-screen{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 50% 42%,rgba(220,38,38,.2),transparent 48%),rgba(6,6,8,.96);backdrop-filter:blur(20px)}
+.login-screen-inner{width:100%;max-width:430px}
+.login-card{width:100%;padding:34px 32px 30px;border-radius:24px;position:relative;overflow:hidden;animation:adminRise .55s cubic-bezier(.2,.8,.2,1) both;border:1px solid rgba(239,68,68,.35)!important}
+.login-card:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,var(--red),#fca5a5,var(--red),transparent)}
+.lg-head{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+.lg-ic{width:54px;height:54px;border-radius:15px;background:#0c0a0b;border:1px solid rgba(239,68,68,.45);display:flex;align-items:center;justify-content:center;box-shadow:0 0 24px rgba(239,68,68,.25);overflow:hidden;flex:0 0 auto}
+.lg-title{font-size:18px;font-weight:900;color:#fff}
+.lg-sub{font-size:11px;color:#fca5a5;font-weight:600;margin-top:2px}
+.lg-field{position:relative;margin-bottom:12px}
+.lg-field i{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#64748b;font-size:14px}
+.lg-field input{width:100%;height:50px;padding:0 48px 0 44px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(10,10,13,.88);color:#fff;font-size:14px;outline:none}
+.lg-field input:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(239,68,68,.15)}
+.password-toggle{position:absolute;right:9px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:9px;background:transparent;color:var(--dim);cursor:pointer}
+.password-toggle:hover{background:rgba(239,68,68,.15);color:#fff}
+.lg-btn{width:100%;height:50px;border:0;border-radius:12px;cursor:pointer;font-size:14px;font-weight:800;color:#fff;background:linear-gradient(135deg,#ef4444,#b91c1c);box-shadow:0 9px 26px rgba(220,38,38,.35);transition:.2s}
+.lg-btn:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.08)}
+.lg-btn:disabled{opacity:.65;cursor:wait}
+.lg-err{min-height:18px;text-align:center;margin-top:10px;color:#fca5a5;font-size:12.5px;font-weight:600}
+.login-note{display:flex;align-items:center;gap:8px;margin:14px 0 0;color:var(--dim);font-size:11px}
+.login-note i{color:var(--red)}
+
+#admin-content{display:none}
+.topbar,.stat-box,.card,.login-card,.admin-nav{
+  background:linear-gradient(155deg, rgba(22,19,21,.86) 0%, rgba(11,11,14,.94) 100%);
+  -webkit-backdrop-filter:blur(22px) saturate(145%);
+  backdrop-filter:blur(22px) saturate(145%);
+  border:1px solid rgba(255,255,255,.09);
+  box-shadow:0 20px 48px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.07);
+}
+.topbar{position:sticky;top:12px;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px 16px;border-radius:18px;margin-bottom:18px;border-color:rgba(239,68,68,.28)}
+.tb-left{display:flex;align-items:center;gap:12px;min-width:0}
+.tb-ic{width:44px;height:44px;border-radius:13px;background:#0c0a0b;border:1px solid rgba(239,68,68,.45);display:flex;align-items:center;justify-content:center;box-shadow:0 0 24px rgba(239,68,68,.22);overflow:hidden;flex:0 0 auto}
+.tb-name{font-size:16px;font-weight:900;color:#fff;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tb-sub{font-size:11px;color:#fca5a5;font-weight:600;margin-top:2px}
+.tb-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.role-badge{font:700 10.5px 'Prompt',sans-serif;padding:3px 9px;border-radius:999px;background:rgba(239,68,68,.18);border:1px solid rgba(239,68,68,.4);color:#fca5a5}
+.role-badge.owner{background:rgba(52,211,153,.15);border-color:rgba(52,211,153,.4);color:#6ee7b7}
+
+button,input[type="button"],input[type="submit"],a.btn{
+  background:rgba(255,255,255,.05);
+  color:#fff;border:1px solid rgba(255,255,255,.14);text-decoration:none;
+  transition:.2s;
+}
+button:hover:not(:disabled),a.btn:hover{border-color:var(--red);background:rgba(239,68,68,.14);transform:translateY(-1px)}
+.btn{padding:10px 14px;min-height:38px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.btn-danger{border-color:rgba(239,68,68,.4);color:#fca5a5}
+.btn-gold{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;border-color:rgba(252,165,165,.4)}
+.btn-violet{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.35);color:#fca5a5}
+.btn-emerald{background:linear-gradient(135deg,#10b981,#059669);color:#fff;border-color:rgba(110,231,183,.5)}
+
+.admin-intro{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin:20px 2px 16px}
+.intro-kicker{font-size:11px;font-weight:700;color:var(--red)}
+.intro-title{font-size:clamp(22px,3vw,28px);font-weight:900;color:#fff;margin-top:4px}
+.intro-copy{font-size:12.5px;color:var(--dim);margin-top:4px}
+.admin-tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.admin-search{width:min(300px,42vw);height:40px;padding:0 13px;border:1px solid rgba(255,255,255,.14);border-radius:11px;background:rgba(10,10,13,.88);color:#fff;outline:none;font-size:13px}
+.admin-search:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(239,68,68,.15)}
+
+.admin-nav{position:sticky;top:82px;z-index:90;display:flex;gap:5px;overflow-x:auto;margin:0 0 17px;padding:7px;border-radius:14px;scrollbar-width:none}
+.admin-nav::-webkit-scrollbar{display:none}
+.admin-nav a{flex:0 0 auto;display:flex;align-items:center;gap:8px;min-height:42px;padding:9px 12px;border-radius:10px;color:var(--dim);text-decoration:none;font-size:12px;font-weight:600;transition:.2s}
+.admin-nav a i{width:26px;height:26px;display:grid;place-items:center;border-radius:8px;background:rgba(239,68,68,.12);font-size:12px;color:var(--red)}
+.admin-nav a:hover,.admin-nav a.active{background:linear-gradient(100deg,rgba(239,68,68,.24),rgba(153,27,27,.15));color:#fff;box-shadow:inset 2px 0 var(--red)}
+
+.adm-bulk-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button.adm-chip-btn{height:36px;padding:0 13px;border-radius:10px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#e2e8f0;cursor:pointer}
+button.adm-chip-btn.gold{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.35);color:#fca5a5}
+button.adm-chip-btn.emerald{background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.3);color:#6ee7b7}
+button.adm-chip-btn.danger{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.35);color:#fca5a5}
+button.adm-chip-btn.active{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;border-color:transparent}
+
+.stat-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.stat-box{border-radius:16px;min-height:100px;padding:16px 16px;position:relative;overflow:hidden;animation:adminRise .45s both;border-color:rgba(239,68,68,.2)}
+.stat-box:hover{transform:translateY(-2px);border-color:var(--red)}
+.stat-box .lbl{font-size:11px;color:var(--dim);font-weight:600;margin-bottom:6px}
+.stat-box .val{font-family:'JetBrains Mono',monospace;font-size:clamp(20px,2.4vw,26px);font-weight:900;margin-top:8px;background:linear-gradient(100deg,#ffffff,#fca5a5);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+.owner-card{border-color:rgba(52,211,153,.38)!important;margin-bottom:16px}
+.owner-card .card-head{border-bottom-color:rgba(52,211,153,.2)}
+.owner-card .card-ic{background:rgba(52,211,153,.14);color:#6ee7b7}
+.owner-pill{margin-left:auto;font:700 10.5px 'Prompt',sans-serif;padding:3px 9px;border-radius:999px;background:rgba(52,211,153,.15);border:1px solid rgba(52,211,153,.35);color:#6ee7b7}
+.warn-pill{margin-left:auto;font:700 10.5px 'Prompt',sans-serif;padding:3px 9px;border-radius:999px;background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.35);color:#fca5a5}
+.preset-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+button.preset-chip{height:30px;padding:0 11px;border-radius:8px;font:700 11.5px 'JetBrains Mono',monospace;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff;cursor:pointer}
+button.preset-chip:hover{border-color:#34d399;color:#6ee7b7}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{border-radius:17px;overflow:hidden;min-width:0;scroll-margin-top:145px;transition:.22s;animation:adminRise .5s both}
+.card:hover{border-color:rgba(239,68,68,.3)}
+.card-head{min-height:60px;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px}
+.card-ic{width:34px;height:34px;border-radius:10px;background:rgba(239,68,68,.15);color:var(--red);display:flex;align-items:center;justify-content:center;font-size:14px}
+.card-title{font-size:14.5px;font-weight:800;color:#fff}
+.card-body{padding:18px}
+.section-card{margin-top:17px;scroll-margin-top:145px}
+
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11.5px;color:#cbd5e1;font-weight:600;margin-bottom:6px}
+.field input,.field textarea{width:100%;min-height:44px;padding:12px 14px;border-radius:11px;border:1px solid rgba(255,255,255,.12);background:rgba(10,10,13,.88);color:#fff;font-size:13.5px;outline:none}
+.field input:focus,.field textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(239,68,68,.15)}
+.field textarea{resize:vertical;min-height:96px}
+.field textarea.mono{font-family:'JetBrains Mono',monospace;font-size:12px;min-height:112px}
+.eng-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+
+.info{padding:11px 13px;border-radius:11px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.22);color:#e2e8f0;font-size:12px;line-height:1.6;margin-bottom:12px;display:flex;gap:8px}
+.info i{color:var(--red);margin-top:3px}
+
+.msg{margin-top:12px;padding:11px 13px;border-radius:10px;font-size:12.5px;font-weight:600;display:none}
+.msg.ok{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);color:#4ade80;display:block}
+.msg.err{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.35);color:#fca5a5;display:block}
+
+.scroll{max-height:420px;overflow-y:auto;padding:13px 15px}
+.scroll::-webkit-scrollbar{width:6px}
+.scroll::-webkit-scrollbar-thumb{background:#7f1d1d;border-radius:10px}
+
+.row{padding:13px 14px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;transition:.2s}
+.scroll .row:last-child{margin-bottom:0}
+.row:hover{background:rgba(239,68,68,.07);border-color:rgba(239,68,68,.3)}
+.row-code{font-family:'JetBrains Mono',monospace;font-size:13.5px;font-weight:800;color:#fca5a5}
+.row-meta{display:flex;gap:12px;font-size:11px;color:var(--dim);margin-top:4px;flex-wrap:wrap}
+.row-meta b{color:#fff}
+.row-meta .used{color:#fca5a5}
+.copy{padding:6px 10px;border-radius:8px;background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);color:#fff;font-size:11px;font-weight:600;cursor:pointer}
+.copy:hover{background:var(--red)}
+.user-name{font-size:13.5px;font-weight:700;color:#fff}
+.user-meta{font-size:11px;color:var(--dim);margin-top:3px}
+
+.adm-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+button.adm-sm{height:30px;padding:0 10px;border-radius:8px;font-size:11px;font-weight:600;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#fff;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+button.adm-sm.gold{background:rgba(239,68,68,.16);border-color:rgba(239,68,68,.35);color:#fca5a5}
+button.adm-sm.danger{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.38);color:#fca5a5}
+
+.adm-log-row{font:500 11.5px/1.45 'JetBrains Mono',monospace;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);color:#cbd5e1;margin-bottom:5px;word-break:break-word}
+.adm-log-row.ok,.adm-log-row.success{color:#6ee7b7;border-color:rgba(52,211,153,.2)}
+.adm-log-row.error{color:#fca5a5;border-color:rgba(239,68,68,.25)}
+.adm-log-row.warning{color:#fcd34d;border-color:rgba(251,191,36,.22)}
+.adm-log-t{color:#64748b;margin-right:8px}
+
+.empty{text-align:center;padding:36px 16px;color:var(--dim);font-size:13px}
+.empty i{font-size:32px;color:var(--red);display:block;margin-bottom:10px}
+
+.toast-wrap{position:fixed;top:14px;right:14px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{padding:12px 16px;border-radius:12px;background:rgba(20,16,18,.98);border:1px solid rgba(239,68,68,.3);font-size:12.5px;font-weight:600;min-width:220px;color:#fff;animation:slideIn .3s}
+.toast.success{border-color:rgba(52,211,153,.4);color:#6ee7b7}
+.toast.error{border-color:rgba(239,68,68,.45);color:#fca5a5}
+.toast.info{border-color:rgba(239,68,68,.35);color:#fca5a5}
+@keyframes slideIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes adminRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+@media(min-width:761px){
+  .shell{display:grid;grid-template-columns:205px minmax(0,1fr);column-gap:22px;align-items:start}
+  .topbar,.admin-intro{grid-column:1/-1}
+  .admin-nav{grid-column:1;grid-row:3 / span 7;align-self:start;top:100px;display:flex;flex-direction:column;overflow:visible;margin:0;padding:10px;border-radius:16px}
+  .admin-nav a{padding:11px 12px;border-radius:10px}
+  .adm-bulk-bar,.stat-strip,.owner-card,.grid#tools,.section-card{grid-column:2}
+  .stat-strip{margin-bottom:16px}.admin-intro{margin:18px 2px 14px}
+}
+@media(max-width:920px){.stat-strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:768px){
+  .stat-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .eng-grid{grid-template-columns:1fr}
+  .shell{display:block;padding:12px 12px 44px}
+  .topbar{position:relative;top:auto}
+  .admin-nav{position:sticky;top:0;z-index:90;flex-direction:row;overflow-x:auto;padding:6px;margin:0 -2px 14px;border-radius:12px}
+  .admin-nav a{white-space:nowrap}
+  .admin-intro{align-items:flex-start;flex-direction:column}
+  .admin-tools{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  .admin-search{width:100%;min-width:0;height:44px;font-size:16px}
+  .grid{grid-template-columns:1fr;gap:12px}
+  .field input,.field textarea,.lg-field input{font-size:16px}
+}
+
+img[src*="logo.png"], img[src*="guild-emblem"]{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center center!important;background:#0c0a0b!important}
+.tb-ic,.lg-ic{flex:0 0 auto!important;aspect-ratio:1/1!important;overflow:hidden!important}
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+    <div class="login-screen-inner"><div class="login-card">
+        <div class="lg-head">
+            <div class="lg-ic"><img src="/assets/logo.png" alt="บอลไปแดงx2"></div>
+            <div><div class="lg-title">แอดมิน / เจ้าของระบบ</div><div class="lg-sub">บอลไปแดงx2 • ศูนย์ควบคุมหลัก</div></div>
+        </div>
+        <form onsubmit="submitPw(event)">
+            <div class="lg-field"><i class="fa-solid fa-lock"></i>
+                <input id="pw" type="password" placeholder="กรอกรหัสผ่านแอดมิน หรือ เจ้าของระบบ" autocomplete="current-password" required>
+                <button class="password-toggle" id="pw-toggle" type="button"><i class="fa-solid fa-eye"></i></button>
+            </div>
+            <div id="lg-err" class="lg-err"></div>
+            <button class="lg-btn" id="admin-login-btn" type="submit"><i class="fa-solid fa-unlock"></i> ปลดล็อกเข้าสู่ระบบ</button>
+        </form>
+        <div class="login-note"><i class="fa-solid fa-shield-halved"></i><span>กรุณายืนยันรหัสผ่านผู้ดูแลระบบเพื่อเข้าใช้งาน</span></div>
+    </div></div>
+</div>
+
+<div id="admin-content">
+<div class="shell">
+    <div class="topbar">
+        <div class="tb-left">
+            <div class="tb-ic"><img src="/assets/logo.png" alt="บอลไปแดงx2"></div>
+            <div>
+                <div class="tb-name">ระบบจัดการหลังบ้าน <span class="role-badge" id="adm-role-badge">แอดมิน</span></div>
+                <div class="tb-sub">บอลไปแดงx2 • ควบคุมระบบทั้งหมด</div>
+            </div>
+        </div>
+        <div class="tb-actions">
+            <a class="btn" href="/dashboard"><i class="fa-solid fa-rocket"></i> ปล่อยบอทเข้าแคลน</a>
+            <a class="btn" href="/index"><i class="fa-solid fa-terminal"></i> หน้าจอมอนิเตอร์สด</a>
+            <button class="btn btn-danger" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> ออกจากระบบ</button>
+        </div>
+    </div>
+
+    <div class="admin-intro"><div><div class="intro-kicker">บอลไปแดงx2 · ศูนย์ควบคุมผู้ดูแลระบบ</div><div class="intro-title">ยินดีต้อนรับสู่ห้องควบคุมระบบ</div><div class="intro-copy">จัดการผู้ใช้งาน เครดิต พร็อกซี ประกาศหน้าเว็บ และทีมบอททั้งหมดได้ในที่เดียว</div></div><div class="admin-tools"><input id="admin-search" class="admin-search" type="search" placeholder="ค้นหาผู้ใช้, คูปอง, ประวัติ…"><button class="btn btn-gold" id="refresh-admin" type="button" onclick="manualRefreshAdmin()"><i class="fa-solid fa-rotate"></i> รีเฟรชข้อมูล</button></div></div>
+
+    <nav class="admin-nav"><a class="active" href="#overview"><i class="fa-solid fa-chart-pie"></i>ภาพรวมระบบ</a><a id="nav-owner-link" href="#owner-signup-card" style="display:none"><i class="fa-solid fa-crown"></i>เครดิตสมัครใหม่</a><a href="#squads"><i class="fa-solid fa-server"></i>ทีมบอทออนไลน์</a><a href="#proxies"><i class="fa-solid fa-network-wired"></i>จัดการพร็อกซี</a><a href="#logs"><i class="fa-solid fa-terminal"></i>บันทึกสด (Logs)</a><a href="#tools"><i class="fa-solid fa-wand-magic-sparkles"></i>เครื่องมือด่วน</a><a href="#engine"><i class="fa-solid fa-sliders"></i>ตั้งค่าเอนจิน</a><a href="#coupons"><i class="fa-solid fa-ticket"></i>จัดการคูปอง</a><a href="#users"><i class="fa-solid fa-users"></i>จัดการสมาชิก</a><a href="#history"><i class="fa-solid fa-clock-rotate-left"></i>ประวัติทั้งหมด</a></nav>
+
+    <div class="adm-bulk-bar">
+        <button class="adm-chip-btn gold" type="button" onclick="bulkAction('sync_guilds')"><i class="fa-solid fa-arrows-rotate"></i>ซิงค์ข้อมูลทุกแคลน</button>
+        <button class="adm-chip-btn emerald" type="button" onclick="bulkAction('resume_all')"><i class="fa-solid fa-play"></i>สั่งบอททำงานทั้งหมด</button>
+        <button class="adm-chip-btn" type="button" onclick="bulkAction('pause_all')"><i class="fa-solid fa-pause"></i>หยุดบอททั้งหมด</button>
+        <button class="adm-chip-btn gold" type="button" onclick="bulkAction('restart_all')"><i class="fa-solid fa-rotate"></i>รีสตาร์ททุกทีม</button>
+        <button class="adm-chip-btn danger" type="button" onclick="bulkAction('clear_logs')"><i class="fa-solid fa-broom"></i>ล้างบันทึก Logs</button>
+    </div>
+
+    <div class="stat-strip" id="overview">
+        <div class="stat-box"><div class="lbl">สมาชิกทั้งหมด</div><div class="val" id="st-users">0</div></div>
+        <div class="stat-box"><div class="lbl">เครดิตคงเหลือรวม</div><div class="val" id="st-credits">0</div></div>
+        <div class="stat-box"><div class="lbl">บอทออนไลน์</div><div class="val" id="st-bots">0</div></div>
+        <div class="stat-box"><div class="lbl">แมตช์ที่กำลังเล่น</div><div class="val" id="st-matches">0</div></div>
+        <div class="stat-box"><div class="lbl">กลอรี่รวมสด</div><div class="val" id="st-glory">0</div></div>
+        <div class="stat-box"><div class="lbl">พร็อกซี / สถานะ 429</div><div class="val" id="st-proxies">0</div></div>
+    </div>
+
+    <!-- ส่วนเฉพาะเจ้าของระบบ (OWNER) -->
+    <div class="card owner-card" id="owner-signup-card" style="display:none">
+        <div class="card-head">
+            <div class="card-ic"><i class="fa-solid fa-crown"></i></div>
+            <div class="card-title">ตั้งค่าเครดิตแจกฟรีสำหรับสมาชิกสมัครใหม่</div>
+            <span class="owner-pill">เฉพาะเจ้าของระบบ</span>
+        </div>
+        <div class="card-body">
+            <div class="info" style="border-color:rgba(52,211,153,.3);background:rgba(52,211,153,.08)">
+                <i class="fa-solid fa-shield-halved" style="color:#6ee7b7"></i>
+                <div>กำหนดจำนวนเครดิตที่ <b>สมาชิกที่สมัครใหม่</b> จะได้รับอัตโนมัติทันที เฉพาะ <b>เจ้าของระบบ (Owner)</b> เท่านั้นที่มองเห็นและปรับตั้งค่านี้ได้ (ค่าปัจจุบัน: <b id="owner-cur-signup" style="color:#6ee7b7">20</b> เครดิต)</div>
+            </div>
+            <div class="preset-row">
+                <button type="button" class="preset-chip" onclick="setSignupPreset(0)">0</button>
+                <button type="button" class="preset-chip" onclick="setSignupPreset(5)">5</button>
+                <button type="button" class="preset-chip" onclick="setSignupPreset(10)">10</button>
+                <button type="button" class="preset-chip" onclick="setSignupPreset(20)">20</button>
+                <button type="button" class="preset-chip" onclick="setSignupPreset(50)">50</button>
+                <button type="button" class="preset-chip" onclick="setSignupPreset(100)">100</button>
+                <button type="button" class="preset-chip" onclick="setSignupPreset(500)">500</button>
+                <button type="button" class="preset-chip" onclick="setSignupPreset(1000)">1000</button>
+            </div>
+            <div class="eng-grid" style="grid-template-columns:1fr auto;align-items:end">
+                <div class="field" style="margin:0"><label>จำนวนเครดิตแจกตอนสมัคร (ตัวเลข ≥ 0)</label><input id="owner-signup-val" type="number" min="0" value="20" placeholder="เช่น 0, 10, 50, 100"></div>
+                <button class="btn btn-emerald" type="button" onclick="saveOwnerSignupCredits()" style="height:44px"><i class="fa-solid fa-check"></i> บันทึกค่า</button>
+            </div>
+            <div id="owner-signup-msg" class="msg"></div>
+        </div>
+    </div>
+
+    <div class="card section-card" id="squads">
+        <div class="card-head" style="justify-content:space-between">
+            <div style="display:flex;align-items:center;gap:10px"><div class="card-ic"><i class="fa-solid fa-server"></i></div><div class="card-title">ทีมบอทและแคลนที่กำลังทำงานอยู่</div></div>
+            <span id="adm-sq-cnt" style="font:700 12px 'Prompt',sans-serif;color:#fca5a5">0 ทีม</span>
+        </div>
+        <div class="scroll" id="squads-box" style="max-height:300px"><div class="empty"><i class="fa-solid fa-server"></i>กำลังโหลดข้อมูลทีม...</div></div>
+    </div>
+
+    <div class="grid" id="tools">
+        <div class="card" id="proxies">
+            <div class="card-head">
+                <div class="card-ic"><i class="fa-solid fa-network-wired"></i></div>
+                <div class="card-title">จัดการพร็อกซี &amp; ป้องกันติดบล็อก (429)</div>
+                <span class="warn-pill" id="proxy-status-pill">0 พร็อกซี</span>
+            </div>
+            <div class="card-body">
+                <div class="info">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <div>เซิร์ฟเวอร์เกมจำกัดการสมัครไอดีบอทจาก IP เดียวได้ประมาณ 3 ตัวก่อนติด <b>429</b> กรุณาใส่พร็อกซี HTTP/HTTPS (บรรทัดละ 1 รายการ เช่น <code>ip:port</code>, <code>ip:port:user:pass</code> หรือ <code>http://user:pass@ip:port</code>)</div>
+                </div>
+                <div class="field">
+                    <label>รายการพร็อกซี (<span id="proxy-count-lbl">0</span> ใช้งานอยู่ · <span id="proxy-cd-lbl">IP ตรงพร้อมใช้งาน</span>)</label>
+                    <textarea id="proxy-list-input" class="mono" placeholder="http://user:pass@1.2.3.4:8080&#10;1.2.3.4:8080:user:pass&#10;5.6.7.8:3128"></textarea>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr auto;gap:8px">
+                    <button class="btn btn-emerald" type="button" style="justify-content:center" onclick="saveProxies()"><i class="fa-solid fa-floppy-disk"></i> บันทึกพร็อกซี</button>
+                    <button class="btn btn-danger" type="button" onclick="clearProxies()"><i class="fa-solid fa-trash"></i> ล้างทั้งหมด</button>
+                </div>
+                <div id="proxy-msg" class="msg"></div>
+            </div>
+        </div>
+
+        <div class="card" id="notices">
+            <div class="card-head"><div class="card-ic"><i class="fa-solid fa-bullhorn"></i></div><div class="card-title">สร้างประกาศแจ้งเตือน (แสดงทุกคน)</div></div>
+            <div class="card-body">
+                <div class="info"><i class="fa-solid fa-circle-info"></i><div>ข้อความนี้จะเด้งแจ้งเตือนหน้าต่างป๊อปอัปให้สมาชิกทุกคนเห็นทันทีที่เปิดหน้าแผงควบคุม</div></div>
+                <div class="field"><label>หัวข้อประกาศ</label><input id="nt-title" type="text" placeholder="เช่น แจ้งอัปเดตระบบใหม่"></div>
+                <div class="field"><label>รายละเอียดข้อความ</label><textarea id="nt-msg" placeholder="เช่น เซิร์ฟเวอร์ไทยพร้อมใช้งานเต็มรูปแบบแล้ว..."></textarea></div>
+                <button class="btn btn-violet" style="width:100%;justify-content:center" onclick="createNotice()"><i class="fa-solid fa-plus"></i> โพสต์ประกาศ</button>
+                <div id="nt-resp" class="msg"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-head"><div class="card-ic"><i class="fa-solid fa-ticket"></i></div><div class="card-title">สร้างโค้ดคูปองเครดิต</div></div>
+            <div class="card-body">
+                <div class="info"><i class="fa-solid fa-circle-info"></i><div>1 เครดิต = 1 บอท สามารถสร้างโค้ดได้สูงสุดครั้งละ 20 โค้ด</div></div>
+                <div class="eng-grid">
+                    <div class="field"><label>จำนวนเครดิตต่อโค้ด</label><input id="cp-credits" type="number" min="1" max="1000" value="4"></div>
+                    <div class="field"><label>จำนวนโค้ดที่สร้าง (1-20)</label><input id="cp-count" type="number" min="1" max="20" value="1"></div>
+                </div>
+                <button class="btn btn-violet" style="width:100%;justify-content:center" onclick="createCoupon()"><i class="fa-solid fa-plus"></i> สร้างโค้ดคูปอง</button>
+                <div id="cp-msg" class="msg"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-head"><div class="card-ic"><i class="fa-solid fa-user-plus"></i></div><div class="card-title">เติม / หักเครดิตสมาชิกโดยตรง</div></div>
+            <div class="card-body">
+                <div class="info"><i class="fa-solid fa-circle-info"></i><div>กรอกชื่อผู้ใช้งานและจำนวนเครดิตที่ต้องการเพิ่ม (ใส่เครื่องหมายลบ - เพื่อหักเครดิต)</div></div>
+                <div class="field"><label>ชื่อผู้ใช้งาน (Username)</label><input id="ac-user" type="text" placeholder="ระบุชื่อผู้ใช้"></div>
+                <div class="field"><label>จำนวนเครดิต</label><input id="ac-amt" type="number" value="10"></div>
+                <button class="btn btn-gold" style="width:100%;justify-content:center" onclick="addCredits()"><i class="fa-solid fa-coins"></i> ยืนยันปรับยอดเครดิต</button>
+                <div id="ac-msg" class="msg"></div>
+            </div>
+        </div>
+
+        <div class="card" id="engine">
+            <div class="card-head"><div class="card-ic"><i class="fa-solid fa-sliders"></i></div><div class="card-title">ปรับแต่งความเร็วเอนจิน (Live)</div></div>
+            <div class="card-body">
+                <div class="info"><i class="fa-solid fa-bolt"></i><div>ปรับค่าการทำงานของบอทได้ทันทีโดยไม่ต้องรีสตาร์ทเซิร์ฟเวอร์ (ใส่ <b>0</b> เพื่อเปิดโหมดเล่นพร้อมกันไม่จำกัด)</div></div>
+                <div class="eng-grid">
+                    <div class="field"><label>จำกัดห้องเล่นพร้อมกัน (0=ไม่จำกัด)</label><input id="eng-conc" type="number" min="0" max="100" value="0"></div>
+                    <div class="field"><label>ตัดห้องเมื่อค้าง (วินาที)</label><input id="eng-idle" type="number" min="8" max="300" value="22"></div>
+                    <div class="field"><label>หมดเวลาค้นหาห้อง (วินาที)</label><input id="eng-search" type="number" min="15" max="180" value="45"></div>
+                    <div class="field"><label>อายุแคชโทเค็น (วินาที)</label><input id="eng-ttl" type="number" min="300" max="43200" value="21600"></div>
+                </div>
+                <button class="btn btn-gold" style="width:100%;justify-content:center" onclick="saveEngineSettings()"><i class="fa-solid fa-check"></i> บันทึกการตั้งค่าทันที</button>
+                <div id="eng-msg" class="msg"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-head"><div class="card-ic"><i class="fa-solid fa-list"></i></div><div class="card-title">รายการประกาศที่กำลังแสดง</div></div>
+            <div class="scroll" id="notices-box" style="max-height:220px"><div class="empty"><i class="fa-solid fa-bullhorn"></i>ยังไม่มีประกาศ</div></div>
+        </div>
+    </div>
+
+    <div class="card section-card" id="coupons">
+        <div class="card-head" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px"><div class="card-ic"><i class="fa-solid fa-ticket"></i></div><div class="card-title">รายการคูปองทั้งหมด</div></div>
+            <div class="adm-acts">
+                <button class="adm-chip-btn active" type="button" data-cf="all" onclick="setCouponFilter('all',this)">ทั้งหมด</button>
+                <button class="adm-chip-btn" type="button" data-cf="unused" onclick="setCouponFilter('unused',this)">ยังไม่ใช้</button>
+                <button class="adm-chip-btn" type="button" data-cf="used" onclick="setCouponFilter('used',this)">ใช้แล้ว</button>
+                <button class="adm-chip-btn danger" type="button" onclick="clearUsedCoupons()"><i class="fa-solid fa-trash"></i>ลบโค้ดที่ใช้แล้ว</button>
+            </div>
+        </div>
+        <div class="scroll" id="coupons-box"><div class="empty"><i class="fa-solid fa-ticket"></i>กำลังโหลด...</div></div>
+    </div>
+
+    <div class="card section-card" id="logs">
+        <div class="card-head" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px"><div class="card-ic"><i class="fa-solid fa-terminal"></i></div><div class="card-title">บันทึกการทำงานสด (Console Logs)</div></div>
+            <div class="adm-acts">
+                <button class="adm-chip-btn active" type="button" data-lf="all" onclick="setLogFilter('all',this)">ทั้งหมด</button>
+                <button class="adm-chip-btn" type="button" data-lf="match" onclick="setLogFilter('match',this)">การแข่งขัน</button>
+                <button class="adm-chip-btn" type="button" data-lf="error" onclick="setLogFilter('error',this)">ข้อผิดพลาด</button>
+            </div>
+        </div>
+        <div class="scroll" id="logs-box" style="max-height:260px"><div class="empty"><i class="fa-solid fa-terminal"></i>กำลังโหลดบันทึก...</div></div>
+    </div>
+
+    <div class="card section-card" id="users">
+        <div class="card-head" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px"><div class="card-ic"><i class="fa-solid fa-users"></i></div><div class="card-title">สมาชิกทั้งหมดในระบบ</div></div>
+            <button class="adm-chip-btn gold" type="button" onclick="toggleCreateUserBox()"><i class="fa-solid fa-user-plus"></i>สร้างสมาชิกใหม่</button>
+        </div>
+        <div id="create-user-box" style="display:none;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(239,68,68,.04)">
+            <div class="eng-grid" style="grid-template-columns:1fr 1fr 110px auto;align-items:end">
+                <div class="field" style="margin:0"><label>ชื่อผู้ใช้</label><input id="nu-name" type="text" placeholder="username"></div>
+                <div class="field" style="margin:0"><label>รหัสผ่าน (≥4 ตัว)</label><input id="nu-pw" type="text" placeholder="password"></div>
+                <div class="field" style="margin:0"><label>เครดิตเริ่มต้น</label><input id="nu-cr" type="number" min="0" value="4"></div>
+                <button class="btn btn-gold" type="button" onclick="admCreateUser()" style="height:44px"><i class="fa-solid fa-check"></i> สร้างบัญชี</button>
+            </div>
+        </div>
+        <div class="scroll" id="users-box"><div class="empty"><i class="fa-solid fa-users"></i>กำลังโหลด...</div></div>
+    </div>
+
+    <div class="card section-card" id="history">
+        <div class="card-head"><div class="card-ic"><i class="fa-solid fa-clock-rotate-left"></i></div><div class="card-title">ประวัติการปล่อยบอท (สมาชิกทุกคน)</div></div>
+        <div class="scroll" id="history-box"><div class="empty"><i class="fa-solid fa-clock-rotate-left"></i>กำลังโหลด...</div></div>
+    </div>
+</div>
+</div>
+
+<div class="toast-wrap" id="toast-wrap"></div>
+<div id="adm-pop-bg" style="position:fixed;inset:0;z-index:9500;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(5,5,7,.76);backdrop-filter:blur(14px)">
+    <div id="adm-pop-card" style="width:min(390px,100%);padding:22px 20px 18px;border-radius:18px;background:linear-gradient(155deg,rgba(24,20,22,.96),rgba(11,11,14,.98));border:1px solid rgba(239,68,68,.35);box-shadow:0 30px 85px rgba(0,0,0,.75)">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+            <div style="width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:15px;flex-shrink:0;background:rgba(239,68,68,.16);border:1px solid rgba(239,68,68,.35);color:var(--red)" id="adm-pop-ic"><i class="fa-solid fa-shield-halved"></i></div>
+            <div>
+                <div style="font-size:10.5px;font-weight:700;color:var(--red)">ศูนย์ควบคุมแอดมิน</div>
+                <div style="font-size:16px;font-weight:800;color:#fff;margin-top:2px" id="adm-pop-tt">ยืนยันการทำรายการ</div>
+            </div>
+        </div>
+        <div style="font-size:13px;line-height:1.5;color:var(--dim);margin-bottom:14px" id="adm-pop-msg"></div>
+        <input id="adm-pop-input" type="text" style="display:none;width:100%;height:42px;padding:0 12px;border-radius:10px;background:#09090b;border:1px solid rgba(239,68,68,.35);color:#fff;margin-bottom:14px;outline:none">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+            <button type="button" id="adm-pop-no" style="height:40px;border-radius:10px;font-size:12.5px;font-weight:700">ยกเลิก</button>
+            <button type="button" id="adm-pop-yes" class="btn-danger" style="height:40px;border-radius:10px;font-size:12.5px;font-weight:700;background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;border:0">ยืนยัน</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let _isOwner = false;
+
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function toast(msg, type="info"){
+    const w = document.getElementById("toast-wrap");
+    const t = document.createElement("div");
+    t.className = "toast " + type; t.innerText = msg;
+    w.appendChild(t);
+    setTimeout(()=>{t.style.opacity="0";setTimeout(()=>t.remove(),300)},3000);
+}
+
+function setRoleBadge(role, isOwner){
+    const r = String(role || "ADMIN").toUpperCase();
+    _isOwner = Boolean(isOwner) || (r === "OWNER");
+    const el = document.getElementById("adm-role-badge");
+    if(el){
+        el.innerText = _isOwner ? "เจ้าของระบบ (OWNER)" : "แอดมิน (ADMIN)";
+        el.className = "role-badge" + (_isOwner ? " owner" : "");
+    }
+    const oc = document.getElementById("owner-signup-card");
+    const navO = document.getElementById("nav-owner-link");
+    if(oc) oc.style.display = _isOwner ? "block" : "none";
+    if(navO) navO.style.display = _isOwner ? "flex" : "none";
+}
+
+function setSignupPreset(val){
+    const inp = document.getElementById("owner-signup-val");
+    if(inp) inp.value = String(val);
+}
+
+async function loadOwnerSignupCredits(){
+    if(!_isOwner) return;
+    try{
+        const r = await fetch("/api/admin/owner/signup_credits");
+        const d = await r.json();
+        if(!d.ok) return;
+        const curEl = document.getElementById("owner-cur-signup");
+        const inpEl = document.getElementById("owner-signup-val");
+        if(curEl) curEl.innerText = d.signup_credits;
+        if(inpEl && document.activeElement !== inpEl) inpEl.value = d.signup_credits;
+    }catch(e){}
+}
+
+async function saveOwnerSignupCredits(){
+    if(!_isOwner){ toast("ต้องใช้สิทธิ์เจ้าของระบบเท่านั้น", "error"); return; }
+    const inp = document.getElementById("owner-signup-val");
+    const msg = document.getElementById("owner-signup-msg");
+    msg.className = "msg";
+    const val = parseInt(String(inp.value || "").trim(), 10);
+    if(isNaN(val) || val < 0){
+        msg.className = "msg err";
+        msg.innerText = "❌ กรุณากรอกตัวเลขที่ถูกต้อง (0 ขึ้นไป)";
+        return;
+    }
+    try{
+        const r = await fetch("/api/admin/owner/signup_credits", {
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body: JSON.stringify({signup_credits: val})
+        });
+        const d = await r.json();
+        if(d.ok){
+            document.getElementById("owner-cur-signup").innerText = d.signup_credits;
+            msg.className = "msg ok";
+            msg.innerText = "✅ ตั้งค่าเรียบร้อย! สมาชิกสมัครใหม่จะได้รับ " + d.signup_credits + " เครดิตทันที";
+            toast("ตั้งค่าเครดิตสมัครใหม่เป็น " + d.signup_credits + " แล้ว", "success");
+        } else {
+            msg.className = "msg err";
+            msg.innerText = "❌ " + (d.error || "บันทึกไม่สำเร็จ");
+        }
+    }catch(e){ toast("เกิดข้อผิดพลาดในการเชื่อมต่อ", "error"); }
+}
+
+function _applyProxyStatusUI(count, st){
+    const cnt = Number(count || 0);
+    const cd = Number((st && st.remaining) || 0);
+    const pill = document.getElementById("proxy-status-pill");
+    const cntLbl = document.getElementById("proxy-count-lbl");
+    const cdLbl = document.getElementById("proxy-cd-lbl");
+    const statBox = document.getElementById("st-proxies");
+    if(cntLbl) cntLbl.innerText = cnt;
+    if(cdLbl) cdLbl.innerText = cnt > 0 ? "ระบบสลับพร็อกซีทำงานอยู่" : (cd > 0 ? `ติดบล็อก 429 (${cd} วิ)` : "IP ตรงพร้อมใช้งาน");
+    if(pill){
+        pill.innerText = cnt > 0 ? `${cnt} พร็อกซี` : (cd > 0 ? `429: ${cd}วิ` : "IP ตรง");
+        pill.className = cnt > 0 ? "owner-pill" : "warn-pill";
+    }
+    if(statBox){
+        statBox.innerText = cnt > 0 ? `${cnt}P` : (cd > 0 ? `${cd}วิ` : "0P");
+    }
+}
+
+async function loadProxies(){
+    try{
+        const r = await fetch("/api/admin/proxies");
+        const d = await r.json();
+        if(!d.ok) return;
+        const ta = document.getElementById("proxy-list-input");
+        if(ta && document.activeElement !== ta){
+            ta.value = d.proxies || "";
+        }
+        _applyProxyStatusUI(d.count, d.status);
+    }catch(e){}
+}
+
+async function saveProxies(){
+    const ta = document.getElementById("proxy-list-input");
+    const msg = document.getElementById("proxy-msg");
+    msg.className = "msg";
+    try{
+        const r = await fetch("/api/admin/proxies", {
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body: JSON.stringify({proxies: ta ? ta.value : ""})
+        });
+        const d = await r.json();
+        if(d.ok){
+            if(ta) ta.value = d.proxies || "";
+            _applyProxyStatusUI(d.count, d.status);
+            msg.className = "msg ok";
+            msg.innerText = d.count > 0 ? `✅ บันทึกพร็อกซีที่ใช้งานได้ ${d.count} รายการแล้ว!` : "✅ ล้างรายการพร็อกซีแล้ว (สลับกลับไปใช้ IP ตรง)";
+            toast(`บันทึกพร็อกซี ${d.count} รายการเรียบร้อย`, "success");
+        } else {
+            msg.className = "msg err";
+            msg.innerText = "❌ " + (d.error || "บันทึกไม่สำเร็จ");
+        }
+    }catch(e){ toast("เกิดข้อผิดพลาดในการเชื่อมต่อ", "error"); }
+}
+
+async function clearProxies(){
+    if(!(await adminConfirm("ล้างรายการพร็อกซี", "ต้องการลบพร็อกซีทั้งหมดและกลับไปใช้ IP ตรงของเซิร์ฟเวอร์ใช่หรือไม่?"))) return;
+    const ta = document.getElementById("proxy-list-input");
+    if(ta) ta.value = "";
+    await saveProxies();
+}
+
+async function submitPw(e){
+    e.preventDefault();
+    const pw = document.getElementById("pw").value;
+    const err = document.getElementById("lg-err");
+    const loginButton = document.getElementById("admin-login-btn");
+    err.innerText = "";
+    loginButton.disabled = true;
+    loginButton.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> กำลังตรวจสอบสิทธิ์...';
+    try{
+        const r = await fetch("/api/admin/login", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({password: pw})});
+        const d = await r.json();
+        if(d.ok){ setRoleBadge(d.role || "ADMIN", d.is_owner); showAdminContent(); }
+        else { err.innerText = d.error || "รหัสผ่านไม่ถูกต้อง"; }
+    }catch(ex){ err.innerText = "เกิดข้อผิดพลาดในการเชื่อมต่อ"; }
+    finally{loginButton.disabled = false;loginButton.innerHTML = '<i class="fa-solid fa-unlock"></i> ปลดล็อกเข้าสู่ระบบ';}
+}
+
+let _admTouchUntil = 0;
+window.addEventListener("touchmove", ()=>{ _admTouchUntil = Date.now() + 900; }, {passive:true});
+window.addEventListener("scroll", ()=>{ if(window.innerWidth <= 768) _admTouchUntil = Date.now() + 700; }, {passive:true});
+
+function showAdminContent(){
+    document.getElementById("login-screen").style.display = "none";
+    document.getElementById("admin-content").style.display = "block";
+    refreshAll();
+    setInterval(()=>{
+        if(document.visibilityState !== "visible") return;
+        if(Date.now() < _admTouchUntil) return;
+        refreshAll();
+    }, 8000);
+}
+
+async function refreshAll(){
+    loadStats(); loadSquads(); loadProxies(); loadLogs(); loadEngineSettings(); loadCoupons(); loadUsers(); loadNotices(); loadHistory();
+    if(_isOwner) loadOwnerSignupCredits();
+}
+
+async function checkSession(){
+    try{
+        const r = await fetch("/api/auth/me");
+        const d = await r.json();
+        if(d.ok && d.is_admin){
+            setRoleBadge(d.role || (d.is_owner ? "OWNER" : "ADMIN"), d.is_owner);
+            showAdminContent();
+        }
+    }catch(e){}
+}
+
+async function loadStats(){
+    try{
+        const r = await fetch("/api/admin/stats");
+        const d = await r.json();
+        if(!d.ok) return;
+        if(d.role || d.is_owner !== undefined) setRoleBadge(d.role, d.is_owner);
+        document.getElementById("st-users").innerText = d.total_users;
+        document.getElementById("st-credits").innerText = d.total_credits;
+        document.getElementById("st-bots").innerText = `${d.online_bots||0}/${d.total_bots||0}`;
+        document.getElementById("st-matches").innerText = d.active_matches || 0;
+        document.getElementById("st-glory").innerText = Number(d.total_glory||0).toLocaleString();
+        if(d.generator_status){
+            _applyProxyStatusUI(d.generator_status.proxies, d.generator_status);
+        }
+        if(d.is_owner && d.signup_credits !== undefined){
+            const curEl = document.getElementById("owner-cur-signup");
+            const inpEl = document.getElementById("owner-signup-val");
+            if(curEl) curEl.innerText = d.signup_credits;
+            if(inpEl && document.activeElement !== inpEl) inpEl.value = d.signup_credits;
+        }
+    }catch(e){}
+}
+
+async function bulkAction(action){
+    if(action === "clear_logs" && !(await adminConfirm("ล้างบันทึก Logs", "ต้องการล้างประวัติข้อความคอนโซลทั้งหมดออกจากหน่วยความจำใช่หรือไม่?"))) return;
+    if(action === "restart_all" && !(await adminConfirm("รีสตาร์ททุกทีม", "ต้องการเชื่อมต่อบอททุกทีมใหม่และเริ่มการแข่งขันอีกครั้งใช่หรือไม่?"))) return;
+    try{
+        const r = await fetch("/api/admin/bulk", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({action})});
+        const d = await r.json();
+        const okMsg = action === "sync_guilds" ? `ซิงค์ข้อมูลแล้ว ${d.synced||0} แคลน` : (action === "restart_all" ? `รีสตาร์ทบอทแล้ว ${d.restarted||0} ตัว` : `ดำเนินการเรียบร้อยแล้ว`);
+        toast(d.ok ? okMsg : (d.error||"ดำเนินการไม่สำเร็จ"), d.ok ? "success" : "error");
+        refreshAll();
+    }catch(e){ toast("เกิดข้อผิดพลาดในการเชื่อมต่อ", "error"); }
+}
+
+let _logFilter = "all";
+function setLogFilter(mode, btn){
+    _logFilter = mode || "all";
+    document.querySelectorAll("[data-lf]").forEach(b=>b.classList.remove("active"));
+    if(btn) btn.classList.add("active");
+    loadLogs();
+}
+
+async function loadLogs(){
+    try{
+        const r = await fetch("/api/admin/logs");
+        const d = await r.json();
+        const box = document.getElementById("logs-box");
+        if(!box) return;
+        let items = d.ok ? (d.logs || []) : [];
+        if(_logFilter === "match") items = items.filter(x => /match|team|squad|glory/i.test(String(x.message||"")));
+        if(_logFilter === "error") items = items.filter(x => ["error","warning"].includes(String(x.level||"").toLowerCase()) || /err|fail|timeout|disconnect|429/i.test(String(x.message||"")));
+        items = items.slice(-60).reverse();
+        if(!items.length){ box.innerHTML = '<div class="empty"><i class="fa-solid fa-terminal"></i>ไม่พบบันทึกที่ตรงกับตัวกรอง</div>'; return; }
+        box.innerHTML = items.map(x => {
+            const lvl = String(x.level || "info").toLowerCase();
+            return `<div class="adm-log-row ${esc(lvl)}"><span class="adm-log-t">[${esc(x.time||"")}]</span>${esc(x.message||"")}</div>`;
+        }).join("");
+    }catch(e){}
+}
+
+async function loadSquads(){
+    try{
+        const r = await fetch("/api/admin/squads");
+        const d = await r.json();
+        const box = document.getElementById("squads-box");
+        const teams = d.ok ? (d.teams || []) : [];
+        document.getElementById("adm-sq-cnt").innerText = `${teams.length} ทีม`;
+        if(!teams.length){ box.innerHTML = '<div class="empty"><i class="fa-solid fa-server"></i>ยังไม่มีทีมบอทที่กำลังทำงาน</div>'; return; }
+        box.innerHTML = teams.map(t => {
+            const gid = String(t.group_id || t.clan_id || "");
+            const cName = (t.clan_info && t.clan_info.clan_name) || t.clan_name || ("แคลน " + (t.clan_id||""));
+            return `<div class="row" style="flex-wrap:wrap;gap:10px">
+                <div style="flex:1;min-width:180px">
+                    <div class="user-name">#${esc(gid)} · ${esc(cName)} <span style="color:#fca5a5;font-size:11px">[${esc(t.region||"TH")}]</span></div>
+                    <div class="row-meta">${t.alive_bots||0}/${t.count||4} บอท · <b>${t.active_matches||0}</b> ห้องสด · <b>${t.matches_played||0}</b> จบแล้ว · กลอรี่ทีม: <b>${Number(t.group_glory||0).toLocaleString()} G</b></div>
+                </div>
+                <div class="adm-acts">
+                    <button class="adm-sm" type="button" onclick="admTeamAct('${esc(gid)}','toggle_pause')"><i class="fa-solid fa-pause"></i>พัก/ทำต่อ</button>
+                    <button class="adm-sm gold" type="button" onclick="admTeamAct('${esc(gid)}','restart')"><i class="fa-solid fa-rotate"></i>รีสตาร์ท</button>
+                    <button class="adm-sm danger" type="button" onclick="admTeamDel('${esc(gid)}')"><i class="fa-solid fa-trash"></i>ลบ</button>
+                </div>
+            </div>`;
+        }).join("");
+    }catch(e){}
+}
+
+async function admTeamAct(gid, action){
+    if(action === "restart" && !(await adminConfirm("รีสตาร์ททีม #" + gid, "ต้องการเชื่อมต่อบอททั้งหมดในทีม #" + gid + " ใหม่ใช่หรือไม่?"))) return;
+    try{
+        await fetch("/api/team/action", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({group_id: gid, action})});
+        toast("อัปเดตทีม #" + gid + " แล้ว", "success");
+        setTimeout(refreshAll, 500);
+    }catch(e){ toast("ดำเนินการไม่สำเร็จ", "error"); }
+}
+
+async function admTeamDel(gid){
+    if(!(await adminConfirm("ลบทีม #" + gid, "ต้องการหยุดทำงานและลบทีม #" + gid + " ออกจากระบบถาวรใช่หรือไม่?"))) return;
+    try{
+        await fetch("/api/team/delete", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({group_id: gid})});
+        toast("ลบทีม #" + gid + " เรียบร้อยแล้ว", "success");
+        setTimeout(refreshAll, 500);
+    }catch(e){ toast("ลบทีมไม่สำเร็จ", "error"); }
+}
+
+async function loadEngineSettings(){
+    try{
+        const r = await fetch("/api/admin/settings");
+        const d = await r.json();
+        if(!d.ok) return;
+        const setIfIdle = (id, v) => { const el = document.getElementById(id); if(el && document.activeElement !== el) el.value = v; };
+        setIfIdle("eng-conc", d.max_concurrent_matches);
+        setIfIdle("eng-idle", d.match_idle_timeout);
+        setIfIdle("eng-search", d.match_search_timeout);
+        setIfIdle("eng-ttl", d.token_cache_ttl);
+    }catch(e){}
+}
+
+async function saveEngineSettings(){
+    const payload = {
+        max_concurrent_matches: parseInt(document.getElementById("eng-conc").value || "0", 10),
+        match_idle_timeout: parseFloat(document.getElementById("eng-idle").value || "22"),
+        match_search_timeout: parseFloat(document.getElementById("eng-search").value || "45"),
+        token_cache_ttl: parseInt(document.getElementById("eng-ttl").value || "21600", 10),
+    };
+    const msg = document.getElementById("eng-msg");
+    try{
+        const r = await fetch("/api/admin/settings", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(payload)});
+        const d = await r.json();
+        if(d.ok){ msg.className="msg ok"; msg.innerText="✅ บันทึกและใช้งานการตั้งค่าใหม่ทันทีแล้ว!"; toast("อัปเดตค่าเอนจินเรียบร้อย", "success"); }
+        else { msg.className="msg err"; msg.innerText=d.error||"บันทึกไม่สำเร็จ"; }
+    }catch(e){ toast("เกิดข้อผิดพลาดในการเชื่อมต่อ", "error"); }
+}
+
+async function createNotice(){
+    const title = document.getElementById("nt-title").value.trim();
+    const msg = document.getElementById("nt-msg").value.trim();
+    const resp = document.getElementById("nt-resp");
+    resp.className = "msg";
+    if(!title || !msg){ toast("กรุณากรอกหัวข้อและข้อความประกาศ", "error"); return; }
+    try{
+        const r = await fetch("/api/admin/notice/create", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({title, message: msg})});
+        const d = await r.json();
+        if(d.ok){
+            resp.className = "msg ok";
+            resp.innerText = "✅ โพสต์ประกาศเรียบร้อยแล้ว!";
+            document.getElementById("nt-title").value = "";
+            document.getElementById("nt-msg").value = "";
+            toast("โพสต์ประกาศสำเร็จ", "success");
+            loadNotices();
+        } else {
+            resp.className = "msg err";
+            resp.innerText = "❌ " + (d.error || "โพสต์ไม่สำเร็จ");
+        }
+    }catch(e){ toast("เกิดข้อผิดพลาดในการเชื่อมต่อ", "error"); }
+}
+
+async function loadNotices(){
+    try{
+        const r = await fetch("/api/admin/notices");
+        const d = await r.json();
+        const box = document.getElementById("notices-box");
+        if(!d.ok || !d.notices || !d.notices.length){ box.innerHTML = '<div class="empty"><i class="fa-solid fa-bullhorn"></i>ยังไม่มีประกาศ</div>'; return; }
+        box.innerHTML = d.notices.map(n => `
+            <div class="row">
+                <div style="flex:1;min-width:0">
+                    <div class="user-name">${esc(n.title)}</div>
+                    <div class="user-meta" style="white-space:normal;line-height:1.4;margin-top:4px">${esc(n.message).slice(0,120)}</div>
+                </div>
+                <button class="copy" onclick="dismissNotice('${esc(n.id)}')"><i class="fa-solid fa-trash"></i> ลบ</button>
+            </div>`).join("");
+    }catch(e){}
+}
+
+function adminConfirm(title, message, withInput=false, placeholder="", okLabel="ยืนยัน"){
+    const bg = document.getElementById("adm-pop-bg");
+    const inp = document.getElementById("adm-pop-input");
+    const yesBtn = document.getElementById("adm-pop-yes");
+    document.getElementById("adm-pop-tt").innerText = title || "ยืนยันการทำรายการ";
+    document.getElementById("adm-pop-msg").innerText = message || "";
+    inp.style.display = withInput ? "block" : "none";
+    inp.value = "";
+    inp.placeholder = placeholder || "";
+    yesBtn.innerText = okLabel;
+    bg.style.display = "flex";
+    if(withInput) setTimeout(()=>inp.focus(), 50);
+    return new Promise(res => {
+        const done = v => { bg.style.display = "none"; res(v); };
+        yesBtn.onclick = () => done(withInput ? inp.value : true);
+        document.getElementById("adm-pop-no").onclick = () => done(withInput ? null : false);
+        bg.onclick = e => { if(e.target === bg) done(withInput ? null : false); };
+    });
+}
+
+async function dismissNotice(id){
+    if(!(await adminConfirm("ลบประกาศ", "ต้องการลบประกาศนี้ออกจากหน้าเว็บของสมาชิกทุกคนใช่หรือไม่?"))) return;
+    try{
+        await fetch("/api/admin/notice/dismiss", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({id})});
+        toast("ลบประกาศเรียบร้อยแล้ว", "success");
+        loadNotices();
+    }catch(e){ toast("ลบไม่สำเร็จ", "error"); }
+}
+
+async function createCoupon(){
+    const credits = parseInt(document.getElementById("cp-credits").value,10);
+    const count = Math.max(1, Math.min(20, parseInt((document.getElementById("cp-count")?.value) || "1", 10)));
+    const msg = document.getElementById("cp-msg");
+    msg.className = "msg";
+    if(!credits || credits < 1){ toast("จำนวนเครดิตต้องมากกว่า 0", "error"); return; }
+    try{
+        const r = await fetch("/api/admin/coupon/create", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({credits, count})});
+        const d = await r.json();
+        if(d.ok){
+            const list = d.codes || [d.code];
+            msg.className = "msg ok";
+            msg.innerHTML = list.length > 1
+                ? `✅ สร้างโค้ดสำเร็จ <b>${list.length}</b> โค้ด (${d.credits} เครดิต) <button class="adm-sm gold" type="button" onclick="copyCode('${esc(list.join("\\n"))}')" style="margin-left:8px">คัดลอกทั้งหมด</button>`
+                : "✅ สร้างโค้ดสำเร็จ: <b>" + esc(d.code) + "</b> (" + d.credits + " เครดิต)";
+            toast(`สร้างคูปอง ${list.length} โค้ดเรียบร้อย`, "success");
+            loadCoupons(); loadStats();
+        } else { msg.className = "msg err"; msg.innerText = "❌ " + (d.error||"สร้างไม่สำเร็จ"); }
+    }catch(e){ toast("เกิดข้อผิดพลาดในการเชื่อมต่อ", "error"); }
+}
+
+async function addCredits(){
+    const username = document.getElementById("ac-user").value.trim();
+    const amount = parseInt(document.getElementById("ac-amt").value,10);
+    const msg = document.getElementById("ac-msg");
+    msg.className = "msg";
+    if(!username){ toast("กรุณากรอกชื่อผู้ใช้งาน", "error"); return; }
+    if(!amount){ toast("กรุณากรอกจำนวนเครดิต", "error"); return; }
+    try{
+        const r = await fetch("/api/admin/credits/add", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({username, amount})});
+        const d = await r.json();
+        if(d.ok){
+            msg.className = "msg ok";
+            msg.innerText = "✅ ปรับยอดสำเร็จ! ยอดเครดิตคงเหลือล่าสุด: " + d.new_balance;
+            toast("ปรับยอดเครดิตเรียบร้อยแล้ว", "success");
+            loadUsers(); loadStats();
+        } else { msg.className = "msg err"; msg.innerText = "❌ " + (d.error||"ทำรายการไม่สำเร็จ"); }
+    }catch(e){ toast("เกิดข้อผิดพลาดในการเชื่อมต่อ", "error"); }
+}
+
+let _couponFilter = "all";
+function setCouponFilter(mode, btn){
+    _couponFilter = mode;
+    document.querySelectorAll("[data-cf]").forEach(b=>b.classList.remove("active"));
+    if(btn) btn.classList.add("active");
+    loadCoupons();
+}
+
+async function deleteCoupon(code){
+    if(!(await adminConfirm("ลบคูปอง", "ต้องการลบโค้ดคูปอง " + code + " ใช่หรือไม่?"))) return;
+    try{
+        await fetch("/api/admin/coupon/delete", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({code})});
+        toast("ลบโค้ด " + code + " แล้ว", "success");
+        loadCoupons(); loadStats();
+    }catch(e){ toast("ลบไม่สำเร็จ", "error"); }
+}
+
+async function clearUsedCoupons(){
+    if(!(await adminConfirm("ลบคูปองที่ใช้แล้ว", "ต้องการลบโค้ดคูปองทั้งหมดที่ถูกใช้งานไปแล้วใช่หรือไม่?"))) return;
+    try{
+        const r = await fetch("/api/admin/coupon/delete", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({mode:"used"})});
+        const d = await r.json();
+        toast("ลบคูปองที่ใช้แล้วจำนวน " + (d.removed||0) + " โค้ด", "success");
+        loadCoupons(); loadStats();
+    }catch(e){ toast("ลบไม่สำเร็จ", "error"); }
+}
+
+async function loadCoupons(){
+    try{
+        const r = await fetch("/api/admin/coupons");
+        const d = await r.json();
+        const box = document.getElementById("coupons-box");
+        let list = d.ok ? (d.coupons || []) : [];
+        if(_couponFilter === "unused") list = list.filter(c=>!c.used_by);
+        if(_couponFilter === "used") list = list.filter(c=>Boolean(c.used_by));
+        if(!list.length){ box.innerHTML = '<div class="empty"><i class="fa-solid fa-ticket"></i>ไม่พบคูปองในหมวดหมู่นี้</div>'; return; }
+        box.innerHTML = list.map(c => `
+            <div class="row" style="flex-wrap:wrap">
+                <div style="flex:1;min-width:160px">
+                    <div class="row-code">${esc(c.code)}</div>
+                    <div class="row-meta"><span><b>${c.credits}</b> เครดิต</span>
+                        ${c.used_by ? `<span class="used">ใช้โดย <b>${esc(c.used_by)}</b></span>` : '<span style="color:#4ade80">ยังไม่ถูกใช้งาน</span>'}
+                    </div>
+                </div>
+                <div class="adm-acts">
+                    <button class="adm-sm" onclick="copyCode('${esc(c.code)}')"><i class="fa-solid fa-copy"></i>คัดลอก</button>
+                    <button class="adm-sm danger" onclick="deleteCoupon('${esc(c.code)}')"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            </div>`).join("");
+    }catch(e){}
+}
+
+async function admQuickCredit(username, delta){
+    try{
+        const r = await fetch("/api/admin/credits/add", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({username, amount: delta})});
+        const d = await r.json();
+        toast(d.ok ? `${username}: คงเหลือ ${d.new_balance} เครดิต` : (d.error||"ทำรายการไม่สำเร็จ"), d.ok ? "success" : "error");
+        loadUsers(); loadStats();
+    }catch(e){ toast("เกิดข้อผิดพลาดในการเชื่อมต่อ", "error"); }
+}
+
+async function admResetPw(username){
+    const pw = await adminConfirm("เปลี่ยนรหัสผ่านสมาชิก", "ตั้งรหัสผ่านใหม่ (อย่างน้อย 4 ตัวอักษร) สำหรับผู้ใช้ " + username, true, "กรอกรหัสผ่านใหม่...", "อัปเดตรหัสผ่าน");
+    if(pw === null) return;
+    if(String(pw).trim().length < 4){ toast("รหัสผ่านต้องมีอย่างน้อย 4 ตัวอักษร", "error"); return; }
+    try{
+        const r = await fetch("/api/admin/user/action", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({username, action:"reset_password", password: String(pw).trim()})});
+        const d = await r.json();
+        toast(d.ok ? "เปลี่ยนรหัสผ่านให้ " + username + " เรียบร้อยแล้ว" : (d.error||"ทำรายการไม่สำเร็จ"), d.ok ? "success" : "error");
+    }catch(e){ toast("เกิดข้อผิดพลาดในการเชื่อมต่อ", "error"); }
+}
+
+function toggleCreateUserBox(){
+    const el = document.getElementById("create-user-box");
+    if(el) el.style.display = el.style.display === "none" ? "block" : "none";
+}
+
+async function admCreateUser(){
+    const username = (document.getElementById("nu-name")?.value || "").trim().toLowerCase();
+    const password = (document.getElementById("nu-pw")?.value || "").trim();
+    const credits = parseInt(document.getElementById("nu-cr")?.value || "0", 10);
+    if(username.length < 3){ toast("ชื่อผู้ใช้ต้องมีอย่างน้อย 3 ตัวอักษร", "error"); return; }
+    if(password.length < 4){ toast("รหัสผ่านต้องมีอย่างน้อย 4 ตัวอักษร", "error"); return; }
+    try{
+        const r = await fetch("/api/admin/user/action", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({username, action:"create_user", password, credits})});
+        const d = await r.json();
+        if(d.ok){
+            toast("สร้างบัญชี @" + d.username + " สำเร็จ", "success");
+            document.getElementById("nu-name").value = "";
+            document.getElementById("nu-pw").value = "";
+            toggleCreateUserBox();
+            loadUsers(); loadStats();
+        } else { toast(d.error || "สร้างไม่สำเร็จ", "error"); }
+    }catch(e){ toast("เกิดข้อผิดพลาดในการเชื่อมต่อ", "error"); }
+}
+
+async function admDeleteUser(username){
+    if(!(await adminConfirm("ลบบัญชีสมาชิก", "ต้องการลบบัญชีผู้ใช้ " + username + " ออกจากระบบอย่างถาวรใช่หรือไม่?"))) return;
+    try{
+        const r = await fetch("/api/admin/user/action", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({username, action:"delete_user"})});
+        const d = await r.json();
+        toast(d.ok ? "ลบบัญชี " + username + " เรียบร้อยแล้ว" : (d.error||"ลบไม่สำเร็จ"), d.ok ? "success" : "error");
+        loadUsers(); loadStats();
+    }catch(e){ toast("เกิดข้อผิดพลาดในการเชื่อมต่อ", "error"); }
+}
+
+async function loadUsers(){
+    try{
+        const r = await fetch("/api/admin/users");
+        const d = await r.json();
+        const box = document.getElementById("users-box");
+        if(!d.ok || !d.users || !d.users.length){ box.innerHTML = '<div class="empty"><i class="fa-solid fa-users"></i>ยังไม่มีสมาชิกในระบบ</div>'; return; }
+        box.innerHTML = d.users.map(u => `
+            <div class="row" style="flex-wrap:wrap;gap:10px">
+                <div style="flex:1;min-width:150px"><div class="user-name">${esc(u.username)} <span style="color:#fca5a5;font-family:'JetBrains Mono',monospace;font-size:12px">(${u.credits} เครดิต)</span></div>
+                    <div class="user-meta">ปล่อยบอทไปแล้ว ${(u.guilds||[]).length} ทีม</div></div>
+                <div class="adm-acts">
+                    <button class="adm-sm gold" type="button" onclick="admQuickCredit('${esc(u.username)}',10)">+10</button>
+                    <button class="adm-sm" type="button" onclick="admQuickCredit('${esc(u.username)}',-10)">-10</button>
+                    <button class="adm-sm" type="button" onclick="admResetPw('${esc(u.username)}')"><i class="fa-solid fa-key"></i>รหัสผ่าน</button>
+                    <button class="adm-sm danger" type="button" onclick="admDeleteUser('${esc(u.username)}')"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            </div>`).join("");
+    }catch(e){}
+}
+
+async function loadHistory(){
+    try{
+        const r = await fetch("/api/admin/history");
+        const d = await r.json();
+        const box = document.getElementById("history-box");
+        if(!d.ok || !d.history || !d.history.length){ box.innerHTML = '<div class="empty"><i class="fa-solid fa-clock-rotate-left"></i>ยังไม่มีประวัติการใช้งาน</div>'; return; }
+        box.innerHTML = d.history.map(h => {
+            const ts = h.at ? new Date(h.at*1000).toLocaleString('th-TH') : "—";
+            return `<div class="row">
+                <div><div class="user-name">@${esc(h.username)} → ${esc(h.guild_name || "แคลน " + h.guild_id)}</div>
+                    <div class="user-meta">${esc(h.region||"TH")} • ${h.count} บอท • ${ts}</div></div>
+            </div>`;
+        }).join("");
+    }catch(e){}
+}
+
+function copyCode(code){
+    if(navigator.clipboard){ navigator.clipboard.writeText(code).then(()=>toast("คัดลอกเรียบร้อยแล้ว", "success")); }
+    else { toast("รหัส: " + code, "info"); }
+}
+
+document.getElementById("admin-search").addEventListener("input", e=>{
+    const query=e.target.value.trim().toLowerCase();
+    document.querySelectorAll("#notices-box .row,#coupons-box .row,#users-box .row,#history-box .row").forEach(row=>{
+        row.hidden=query!==""&&!row.textContent.toLowerCase().includes(query);
+    });
+});
+document.querySelectorAll(".admin-nav a").forEach(link=>link.addEventListener("click",()=>{
+    document.querySelectorAll(".admin-nav a").forEach(item=>item.classList.remove("active"));
+    link.classList.add("active");
+}));
+const refreshButton=document.getElementById("refresh-admin");
+async function manualRefreshAdmin(){
+    refreshButton.disabled=true;
+    refreshButton.innerHTML='<i class="fa-solid fa-circle-notch fa-spin"></i> กำลังโหลด...';
+    try{await refreshAll();}finally{refreshButton.disabled=false;refreshButton.innerHTML='<i class="fa-solid fa-rotate"></i> รีเฟรชข้อมูล';}
+}
+
+async function logout(){
+    await fetch("/api/auth/logout", {method:"POST"});
+    location.href = "/admin-panel";
+}
+
+checkSession();
+document.getElementById("pw-toggle").addEventListener("click",()=>{
+    const password=document.getElementById("pw"),button=document.getElementById("pw-toggle"),visible=password.type==="password";
+    password.type=visible?"text":"password";button.setAttribute("aria-pressed",String(visible));button.innerHTML=visible?'<i class="fa-solid fa-eye-slash"></i>':'<i class="fa-solid fa-eye"></i>';
+});
+</script>
+</body>
+</html>
